@@ -1,0 +1,45 @@
+services:
+  api:
+    build:
+      context: ./api
+    container_name: inventory_api
+    restart: unless-stopped
+    env_file:
+      - ./api/.env
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:4200
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./api:/app
+      - api_node_modules:/app/node_modules
+    networks:
+      - shared_network
+
+  ui:
+    build:
+      context: ./ui
+    container_name: inventory_ui
+    restart: unless-stopped
+    environment:
+      API_URL: http://localhost:3000
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./ui:/app
+      - ui_node_modules:/app/node_modules
+    depends_on:
+      - api
+    networks:
+      - shared_network
+
+volumes:
+  api_node_modules:
+  ui_node_modules:
+
+networks:
+  shared_network:
+    name: shared_network
+    external: true
